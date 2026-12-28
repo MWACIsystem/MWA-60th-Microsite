@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /pledges/{pledgeId} {
+      // หน้า Pledge Wall อ่านข้อมูลเพื่อแสดงผลได้
+      allow read: if true;
+
+      // เปิดให้ส่งข้อมูลใหม่ได้เท่านั้น ไม่อนุญาตแก้ไข/ลบผ่านหน้าเว็บ
+      // จำกัดขนาดเอกสารเพื่อป้องกันการส่งรูป/ข้อมูลขนาดใหญ่เกินไป
+      allow create: if
+        request.resource.data.keys().hasAll([
+          'firstName', 'lastName', 'position', 'department',
+          'pledge', 'photoData', 'createdAt'
+        ]) &&
+        request.resource.data.firstName is string &&
+        request.resource.data.firstName.size() > 0 &&
+        request.resource.data.firstName.size() <= 80 &&
+        request.resource.data.lastName is string &&
+        request.resource.data.lastName.size() > 0 &&
+        request.resource.data.lastName.size() <= 100 &&
+        request.resource.data.position is string &&
+        request.resource.data.position.size() > 0 &&
+        request.resource.data.position.size() <= 120 &&
+        request.resource.data.department is string &&
+        request.resource.data.department.size() > 0 &&
+        request.resource.data.department.size() <= 160 &&
+        request.resource.data.pledge is string &&
+        request.resource.data.pledge.size() > 0 &&
+        request.resource.data.pledge.size() <= 500 &&
+        request.resource.data.photoData is string &&
+        request.resource.data.photoData.size() <= 650000 &&
+        request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+  }
+}
